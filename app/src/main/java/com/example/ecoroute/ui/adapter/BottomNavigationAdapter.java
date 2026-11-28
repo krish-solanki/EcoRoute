@@ -13,8 +13,9 @@ import com.example.ecoroute.ui.fragments.HomeFragment;
 import com.example.ecoroute.ui.fragments.MapFragment;
 
 public class BottomNavigationAdapter extends FragmentStateAdapter {
-
-    private final double latitude, longitude;
+    private final double latitude;
+    private final double longitude;
+    private final long[] pageIds = {0L, 1L, 2L};
 
     public BottomNavigationAdapter(FragmentActivity activity, double latitude, double longitude) {
         super(activity);
@@ -41,16 +42,35 @@ public class BottomNavigationAdapter extends FragmentStateAdapter {
             case 2:
                 return new HistoryFragment();
 
-            case 3:
-                return new MapFragment();
-
             default:
                 return new HomeFragment();
         }
     }
 
     @Override
+    public long getItemId(int position) {
+        return pageIds[position];
+    }
+
+    @Override
+    public boolean containsItem(long itemId) {
+        for (long pageId : pageIds) {
+            if (pageId == itemId) return true;
+        }
+        return false;
+    }
+
+    public void recreatePages(int... positions) {
+        for (int position : positions) {
+            if (position >= 0 && position < pageIds.length) {
+                pageIds[position] += 3L;
+            }
+        }
+        notifyDataSetChanged();
+    }
+
+    @Override
     public int getItemCount() {
-        return 4;
+        return 3;
     }
 }

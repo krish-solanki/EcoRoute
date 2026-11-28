@@ -17,7 +17,7 @@
         <View
             android:id="@+id/viewStatusBarHeightHistoryFragment"
             android:layout_width="match_parent"
-            android:layout_height="0dp"/>
+            android:layout_height="0dp" />
 
         <!-- EcoRoute Header -->
         <LinearLayout
@@ -30,7 +30,7 @@
                 android:layout_width="44dp"
                 android:layout_height="44dp"
                 android:src="@drawable/history_logo"
-                android:scaleType="fitCenter"/>
+                android:scaleType="fitCenter" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -44,14 +44,14 @@
                     android:text="Eco-Route"
                     android:textColor="@color/text_brand"
                     android:textSize="20sp"
-                    android:textStyle="bold"/>
+                    android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Breathe Better. Travel Smarter."
                     android:textColor="@color/text_primary"
-                    android:textSize="12sp"/>
+                    android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -63,7 +63,7 @@
             android:textColor="@color/text_primary"
             android:textSize="28sp"
             android:textStyle="bold"
-            android:layout_marginBottom="16dp"/>
+            android:layout_marginBottom="16dp" />
 
         <!-- Search -->
         <LinearLayout
@@ -79,7 +79,7 @@
                 android:layout_width="23dp"
                 android:layout_height="23dp"
                 android:src="@drawable/search_outline"
-                android:contentDescription="@string/search_history"/>
+                android:contentDescription="@string/search_history" />
 
             <EditText
                 android:id="@+id/historySearchEditText"
@@ -94,7 +94,7 @@
                 android:singleLine="true"
                 android:background="@android:color/transparent"
                 android:inputType="text"
-                android:imeOptions="actionSearch"/>
+                android:imeOptions="actionSearch" />
         </LinearLayout>
 
         <!-- Filters -->
@@ -114,7 +114,7 @@
                 android:text="@string/history_filter_all"
                 android:textColor="@color/white"
                 android:textStyle="bold"
-                android:background="@drawable/history_filter_selected"/>
+                android:background="@drawable/history_filter_selected" />
 
             <TextView
                 android:id="@+id/historyFilterSearched"
@@ -126,7 +126,7 @@
                 android:textColor="@color/text_primary"
                 android:textStyle="bold"
                 android:layout_marginStart="10dp"
-                android:background="@drawable/history_filter_unselected"/>
+                android:background="@drawable/history_filter_unselected" />
 
             <TextView
                 android:id="@+id/historyFilterStarted"
@@ -138,7 +138,7 @@
                 android:textColor="@color/text_primary"
                 android:textStyle="bold"
                 android:layout_marginStart="10dp"
-                android:background="@drawable/history_filter_unselected"/>
+                android:background="@drawable/history_filter_unselected" />
         </LinearLayout>
 
         <!-- Recent Activity -->
@@ -149,7 +149,7 @@
             android:textColor="@color/text_brand"
             android:textSize="20sp"
             android:textStyle="bold"
-            android:layout_marginBottom="12dp"/>
+            android:layout_marginBottom="12dp" />
 
         <!-- Route History List -->
         <androidx.recyclerview.widget.RecyclerView
@@ -159,7 +159,7 @@
             android:layout_weight="1"
             android:clipToPadding="false"
             android:overScrollMode="never"
-            tools:listitem="@layout/route_history_layout"/>
+            tools:listitem="@layout/route_history_layout" />
 
     </LinearLayout>
 

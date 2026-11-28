@@ -1,6 +1,7 @@
 package com.example.ecoroute.ui.adapter;
 
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
@@ -10,6 +11,7 @@ import com.example.ecoroute.R;
 import com.example.ecoroute.databinding.RouteHistoryLayoutBinding;
 import com.example.ecoroute.model.history.RouteHistoryModel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class RouteHistoryAdapter extends RecyclerView.Adapter<RouteHistoryAdapter.RouteViewHolder> {
@@ -18,12 +20,18 @@ public class RouteHistoryAdapter extends RecyclerView.Adapter<RouteHistoryAdapte
         void onRouteClick(RouteHistoryModel item);
     }
 
-    private List<RouteHistoryModel> routeList;
-    private final OnRouteClickListener listener;
+    public interface OnRouteLongClickListener {
+        void onRouteLongClick(RouteHistoryModel item);
+    }
 
-    public RouteHistoryAdapter(List<RouteHistoryModel> routeList, OnRouteClickListener listener) {
-        this.routeList = routeList;
-        this.listener = listener;
+    private final List<RouteHistoryModel> routeList = new ArrayList<>();
+    private final OnRouteClickListener clickListener;
+    private final OnRouteLongClickListener longClickListener;
+
+    public RouteHistoryAdapter(List<RouteHistoryModel> routeList, OnRouteClickListener clickListener, OnRouteLongClickListener longClickListener) {
+        if (routeList != null) this.routeList.addAll(routeList);
+        this.clickListener = clickListener;
+        this.longClickListener = longClickListener;
     }
 
     @NonNull
@@ -35,8 +43,7 @@ public class RouteHistoryAdapter extends RecyclerView.Adapter<RouteHistoryAdapte
 
     @Override
     public void onBindViewHolder(@NonNull RouteViewHolder holder, int position) {
-        RouteHistoryModel item = routeList.get(position);
-        holder.bind(item, listener);
+        holder.bind(routeList.get(position), clickListener, longClickListener);
     }
 
     @Override
@@ -45,11 +52,13 @@ public class RouteHistoryAdapter extends RecyclerView.Adapter<RouteHistoryAdapte
     }
 
     public void updateList(List<RouteHistoryModel> newList) {
-        routeList = newList;
+        routeList.clear();
+        if (newList != null) routeList.addAll(newList);
         notifyDataSetChanged();
     }
 
     static class RouteViewHolder extends RecyclerView.ViewHolder {
+
         private final RouteHistoryLayoutBinding binding;
 
         RouteViewHolder(RouteHistoryLayoutBinding binding) {
@@ -57,20 +66,31 @@ public class RouteHistoryAdapter extends RecyclerView.Adapter<RouteHistoryAdapte
             this.binding = binding;
         }
 
-        void bind(RouteHistoryModel item, OnRouteClickListener listener) {
+        void bind(RouteHistoryModel item, OnRouteClickListener clickListener, OnRouteLongClickListener longClickListener) {
+
             binding.historyStartLocation.setText(item.getStartLocation());
             binding.historyDestinationLocation.setText(item.getDestination());
             binding.historyRouteStatus.setText(item.getStatus());
             binding.historyRouteDate.setText(item.getDate());
             binding.historyRouteDistance.setText(item.getDistance());
 
-            if (item.getStatus().equalsIgnoreCase("Started")) {
+            if ("Started".equalsIgnoreCase(item.getStatus())) {
                 binding.historyRouteStatus.setBackgroundResource(R.drawable.status_started_bg);
             } else {
                 binding.historyRouteStatus.setBackgroundResource(R.drawable.status_end_bg);
             }
 
-            binding.getRoot().setOnClickListener(v -> listener.onRouteClick(item));
+            binding.getRoot().setOnClickListener(v -> {
+                if (clickListener != null) clickListener.onRouteClick(item);
+            });
+
+            binding.getRoot().setOnLongClickListener(v -> {
+                if (longClickListener != null) {
+                    longClickListener.onRouteLongClick(item);
+                    return true;
+                }
+                return false;
+            });
         }
     }
 }

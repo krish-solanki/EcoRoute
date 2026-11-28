@@ -4,25 +4,40 @@ package com.example.ecoroute.ui.activity;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.ecoroute.R;
-import com.example.ecoroute.core.helper.ScreenArrangement;
 import com.example.ecoroute.databinding.ActivityBottomNavMenuBinding;
 import com.example.ecoroute.ui.adapter.BottomNavigationAdapter;
 
 public class BottomNavMenu extends AppCompatActivity {
-
     private ActivityBottomNavMenuBinding binding;
     private BottomNavigationAdapter adapter;
+    private int currentPage = 0;
+    private boolean updatingSelection = false;
+    private boolean dialogShowing = false;
+    private double latitude;
+    private double longitude;
+
+    private final ViewPager2.OnPageChangeCallback pageChangeCallback =
+            new ViewPager2.OnPageChangeCallback() {
+                @Override
+                public void onPageSelected(int position) {
+                    super.onPageSelected(position);
+                    currentPage = position;
+                    updateSelectedMenu(position);
+                }
+            };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 
-        double latitude = getIntent().getDoubleExtra("latitude", 0.0);
-        double longitude = getIntent().getDoubleExtra("longitude", 0.0);
+        latitude = getIntent().getDoubleExtra("latitude", 0.0);
+        longitude = getIntent().getDoubleExtra("longitude", 0.0);
 
         binding = ActivityBottomNavMenuBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -30,44 +45,94 @@ public class BottomNavMenu extends AppCompatActivity {
         adapter = new BottomNavigationAdapter(this, latitude, longitude);
         binding.viewPagerBottomNavView.setAdapter(adapter);
         binding.viewPagerBottomNavView.setUserInputEnabled(false);
+        binding.viewPagerBottomNavView.setOffscreenPageLimit(1);
+
+        binding.viewPagerBottomNavView.registerOnPageChangeCallback(pageChangeCallback);
+
+        binding.bottomNavigationView.setSelectedItemId(R.id.home_menu);
 
         binding.bottomNavigationView.setOnItemSelectedListener(item -> {
-            int id = item.getItemId();
+            if (updatingSelection) return true;
 
-            if (id == R.id.home_menu) {
-                binding.viewPagerBottomNavView.setCurrentItem(0, false);
-                return true;
-            } else if (id == R.id.map_menu) {
-                binding.viewPagerBottomNavView.setCurrentItem(1, false);
-                return true;
-            } else if (id == R.id.history_menu) {
-                binding.viewPagerBottomNavView.setCurrentItem(2, false);
-                return true;
-            } else if (id == R.id.profile_menu) {
-                binding.viewPagerBottomNavView.setCurrentItem(3, false);
-                return true;
+            int targetPage = getPageFromMenuId(item.getItemId());
+
+            if (targetPage == -1) return false;
+            if (targetPage == currentPage) return true;
+            if (dialogShowing) return false;
+
+            // Show confirmation only when leaving Map.
+            if (currentPage == 1) {
+                showMapExitDialog(targetPage);
+            } else {
+                // Home and History navigation works normally.
+                binding.viewPagerBottomNavView.setCurrentItem(targetPage, false);
             }
 
-            return false;
+            return true;
         });
+    }
 
-        binding.viewPagerBottomNavView.registerOnPageChangeCallback(new androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
-            @Override
-            public void onPageSelected(int position) {
-                super.onPageSelected(position);
+    private int getPageFromMenuId(int menuId) {
+        if (menuId == R.id.home_menu) return 0;
+        if (menuId == R.id.map_menu) return 1;
+        if (menuId == R.id.history_menu) return 2;
+        return -1;
+    }
 
-                int menuId;
+    private int getMenuIdFromPage(int position) {
+        switch (position) {
+            case 0:
+                return R.id.home_menu;
+            case 1:
+                return R.id.map_menu;
+            case 2:
+                return R.id.history_menu;
+            default:
+                return R.id.home_menu;
+        }
+    }
 
-                switch (position) {
-                    case 0: menuId = R.id.home_menu; break;
-                    case 1: menuId = R.id.map_menu; break;
-                    case 2: menuId = R.id.history_menu; break;
-                    case 3: menuId = R.id.profile_menu; break;
-                    default: menuId = R.id.home_menu; break;
-                }
+    private void updateSelectedMenu(int position) {
+        if (binding == null) return;
 
-                binding.bottomNavigationView.setSelectedItemId(menuId);
-            }
-        });
+        updatingSelection = true;
+        binding.bottomNavigationView.setSelectedItemId(getMenuIdFromPage(position));
+        updatingSelection = false;
+    }
+
+    private void showMapExitDialog(int targetPage) {
+        if (dialogShowing || isFinishing() || isDestroyed()) return;
+
+        String pageName = targetPage == 0 ? "Home" : "History";
+        dialogShowing = true;
+
+        new AlertDialog.Builder(this)
+                .setTitle("Leave Map?")
+                .setMessage("Do you want to leave the Map and open " + pageName + "?")
+                .setPositiveButton("Yes", (dialog, which) -> {
+                    dialogShowing = false;
+
+                    // Recreate the Map fragment to clear its temporary state.
+                    adapter.recreatePages(1);
+
+                    binding.viewPagerBottomNavView.setCurrentItem(targetPage, false);
+                })
+                .setNegativeButton("No", (dialog, which) -> {
+                    dialogShowing = false;
+                    updateSelectedMenu(1);
+                })
+                .setOnCancelListener(dialog -> {
+                    dialogShowing = false;
+                    updateSelectedMenu(1);
+                })
+                .show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (binding != null) {
+            binding.viewPagerBottomNavView.unregisterOnPageChangeCallback(pageChangeCallback);
+        }
+        super.onDestroy();
     }
 }

@@ -16,10 +16,5 @@
         android:icon="@drawable/ic_bottom_nav_history"
         android:title="@string/menu_title_history"/>
 
-    <item
-        android:id="@+id/profile_menu"
-        android:icon="@drawable/ic_bottom_nav_profile"
-        android:title="@string/menu_title_profile"/>
-
 
 </menu>
